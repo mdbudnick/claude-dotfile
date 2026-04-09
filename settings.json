@@ -52,7 +52,8 @@
       "Grep",
       "Read",
       "WebFetch",
-      "WebSearch"
+      "WebSearch",
+      "Read(//Users/michael/code/proxima-workflows/tasks/**)"
     ],
     "deny": [
       "Read(.envrc)",
@@ -90,5 +91,6 @@
       }
     }
   },
-  "alwaysThinkingEnabled": true
+  "alwaysThinkingEnabled": true,
+  "effortLevel": "high"
 }
