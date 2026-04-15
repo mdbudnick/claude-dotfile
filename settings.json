@@ -1,6 +1,22 @@
 {
   "env": {
-    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "60000"
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "60000",
+    "TRACE_TO_LANGFUSE": "true",
+    "LANGFUSE_PUBLIC_KEY": "pk-lf-a9947c73-e6ed-43d2-92e6-d5aff6bddfcd",
+    "LANGFUSE_SECRET_KEY": "sk-lf-fd8638c1-a204-4159-a471-5d020d21de9f",
+    "LANGFUSE_BASE_URL": "https://langfuse.proxima.ai"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/langfuse_hook.py"
+          }
+        ]
+      }
+    ]
   },
   "includeCoAuthoredBy": false,
   "permissions": {
