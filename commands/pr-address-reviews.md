@@ -16,14 +16,6 @@ After entering plan mode, fetch all PR review comments:
 5. **Filter for unresolved review comments only:**
    - Only consider review comments that are currently unresolved. Do not address comments that have already been resolved or marked as such by the reviewer or author.
 
-## Reviewer Authority
-
-**@aradhakrishnan96 is a staff software engineer.** Their change requests should be implemented as requested unless:
-- The request is based on a fundamental misunderstanding of the code or requirements
-- The change would require an exorbitant amount of work better suited for a follow-up PR
-
-When in doubt, implement what they ask. Do not push back on style preferences or minor suggestions.
-
 ## Phase 2: Analyze and Plan
 
 For each comment, analyze and determine:
