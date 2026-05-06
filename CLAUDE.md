@@ -96,6 +96,16 @@ Read the relevant reference docs in `.claude/.agent_docs/`:
 | `bug-investigation.md` | Debugging issues that resist quick fixes |
 | `code-review-checklist.md` | Reviewing code or preparing a PR |
 
+## Code Style (applies globally)
+
+- **Private methods go at the bottom of the file.** Public API first, private helpers last.
+- **No magic numbers.** Extract numeric literals to a named constant (co-located `.constants.ts` file or top-of-file `const`). Exception: `0`, `1`, `-1` in obvious idioms (array indices, comparisons).
+
 ## Project-Specific Notes
 
 <!-- Add project-specific conventions, gotchas, or context here -->
+
+## GitHub CLI
+
+- **Never use `gh pr edit`** — token lacks `read:org` scope, GraphQL always fails.
+- Update PRs via REST: `gh api repos/ORG/REPO/pulls/NUMBER --method PATCH --field title="..." --field body="..."`

@@ -1,6 +1,10 @@
 {
   "env": {
-    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "60000"
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "60000",
+    "TRACE_TO_LANGFUSE": "true",
+    "LANGFUSE_PUBLIC_KEY": "pk-lf-a9947c73-e6ed-43d2-92e6-d5aff6bddfcd",
+    "LANGFUSE_SECRET_KEY": "sk-lf-fd8638c1-a204-4159-a471-5d020d21de9f",
+    "LANGFUSE_BASE_URL": "https://langfuse.proxima.ai"
   },
   "includeCoAuthoredBy": false,
   "permissions": {
@@ -52,7 +56,8 @@
       "Grep",
       "Read",
       "WebFetch",
-      "WebSearch"
+      "WebSearch",
+      "Read(//Users/michael/code/proxima-workflows/tasks/**)"
     ],
     "deny": [
       "Read(.envrc)",
@@ -66,7 +71,34 @@
       "Read(**/*credential*)",
       "Read(**/*.pem)",
       "Read(**/*.key)"
+    ],
+    "defaultMode": "auto"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/langfuse_hook.py"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/michael/.claude/hooks/context-mode-cache-heal.mjs\""
+          }
+        ]
+      }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "context-mode statusline"
   },
   "enabledPlugins": {
     "hookify@claude-plugins-official": true,
@@ -77,18 +109,44 @@
     "ast-grep@ast-grep-marketplace": true,
     "dev-browser@dev-browser-marketplace": true,
     "code-simplifier@claude-plugins-official": true,
-    "code-formatter@team-tools": true,
-    "deployment-tools@team-tools": true,
-    "experimental-features@personal": true,
-    "minimax-skills@minimax-skills": true
+    "minimax-skills@minimax-skills": true,
+    "superpowers@claude-plugins-official": true,
+    "caveman@caveman": true,
+    "context-mode@context-mode": true
   },
   "extraKnownMarketplaces": {
+    "ast-grep-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "ast-grep/claude-skill"
+      }
+    },
+    "dev-browser-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "sawyerhood/dev-browser"
+      }
+    },
     "minimax-skills": {
       "source": {
         "source": "git",
         "url": "https://github.com/MiniMax-AI/skills.git"
       }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "context-mode": {
+      "source": {
+        "source": "github",
+        "repo": "mksglu/context-mode"
+      }
     }
   },
-  "alwaysThinkingEnabled": true
+  "alwaysThinkingEnabled": true,
+  "effortLevel": "medium",
+  "skipAutoPermissionPrompt": true
 }
