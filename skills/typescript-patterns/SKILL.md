@@ -7,20 +7,29 @@ description: Best practices for TypeScript types, interfaces, assertions, and ty
 
 Best practices for types, interfaces, assertions, and type safety.
 
-## Type Inference Over Explicit Returns
+## Type Inference vs Explicit Returns
+
+Infer return types for primitives. Be explicit for multi-value returns (tuples, arrays, objects) and custom object types.
+
 ```typescript
-// ✅ Inferred return type
+// ✅ Inferred — primitive return
 function calculateTotal(items: OrderItem[]) {
     return items.reduce((sum, item) => sum + item.price, 0);
 }
 
-// ❌ Explicit return type
-function calculateTotal(items: OrderItem[]): number {
-    return items.reduce((sum, item) => sum + item.price, 0);
+// ✅ Explicit — custom object return
+function buildOrder(items: OrderItem[]): Order {
+    return { items, total: calculateTotal(items), status: 'pending' };
+}
+
+// ✅ Explicit — multi-value return
+function parseRange(input: string): [number, number] {
+    const [start, end] = input.split('-').map(Number);
+    return [start, end];
 }
 ```
 
-**Why:** Inference catches implicit type coercion bugs.
+**Why:** Inference catches implicit coercion bugs on primitives, while explicit annotations on object and multi-value returns lock in the shape at the function boundary so callers get stable contracts and errors surface where the mistake was made.
 
 ## Runtime Type Assertions
 
@@ -72,36 +81,6 @@ function validate(input: unknown) {
 
 // Type for unions
 type Status = 'pending' | 'active' | 'inactive';
-```
-
-## Casting Syntax
-```typescript
-// ✅ Angle bracket syntax
-const x = <number>y;
-const config = <ConfigType>JSON.parse(json);
-
-// ❌ 'as' syntax
-const x = y as number;
-```
-
-## Interface Conventions
-
-- No `I` prefix or `Data` suffix
-- Properties in alphabetical order
-- Think of interfaces as nouns or adjectives (Shippable, Refundable)
-- When extending, inherit ALL properties (no `Omit`)
-```typescript
-// Adjective interfaces
-interface Shippable {
-    shipping_address: string;
-    shipping_cost: number;
-}
-
-// Concrete interface
-interface Order extends Shippable {
-    id: string;
-    total: number;
-}
 ```
 
 ## Enums
