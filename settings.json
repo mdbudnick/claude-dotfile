@@ -1,10 +1,6 @@
 {
   "env": {
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "60000",
-    "TRACE_TO_LANGFUSE": "true",
-    "LANGFUSE_PUBLIC_KEY": "pk-lf-a9947c73-e6ed-43d2-92e6-d5aff6bddfcd",
-    "LANGFUSE_SECRET_KEY": "sk-lf-fd8638c1-a204-4159-a471-5d020d21de9f",
-    "LANGFUSE_BASE_URL": "https://langfuse.proxima.ai"
   },
   "includeCoAuthoredBy": false,
   "permissions": {
@@ -75,22 +71,62 @@
     "defaultMode": "auto"
   },
   "hooks": {
-    "Stop": [
+    "PreToolUse": [
       {
+        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.claude/hooks/langfuse_hook.py"
+            "command": "serena-hooks remind --client=claude-code"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__serena__*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "serena-hooks auto-approve --client=claude-code"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "serena-hooks cleanup --client=claude-code"
           }
         ]
       }
     ],
     "SessionStart": [
       {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "serena-hooks activate --client=claude-code"
+          }
+        ]
+      },
+      {
         "hooks": [
           {
             "type": "command",
             "command": "\"/Users/michael/.claude/hooks/context-mode-cache-heal.mjs\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/Users/michael/.claude/hooks/inject-reminders.mjs\""
           }
         ]
       }
@@ -112,7 +148,10 @@
     "minimax-skills@minimax-skills": true,
     "superpowers@claude-plugins-official": true,
     "caveman@caveman": true,
-    "context-mode@context-mode": true
+    "context-mode@context-mode": true,
+    "prompt-improver@severity1-marketplace": true,
+    "serena@claude-plugins-official": true,
+    "auto-memory@severity1-marketplace": true
   },
   "extraKnownMarketplaces": {
     "ast-grep-marketplace": {
@@ -144,9 +183,15 @@
         "source": "github",
         "repo": "mksglu/context-mode"
       }
+    },
+    "severity1-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "severity1/severity1-marketplace"
+      }
     }
   },
   "alwaysThinkingEnabled": true,
-  "effortLevel": "medium",
+  "effortLevel": "xhigh",
   "skipAutoPermissionPrompt": true
 }
