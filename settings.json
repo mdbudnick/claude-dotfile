@@ -53,7 +53,16 @@
       "Read",
       "WebFetch",
       "WebSearch",
-      "Read(//Users/michael/code/proxima-workflows/tasks/**)"
+      "Read(//Users/michael/code/proxima-workflows/tasks/**)",
+      "mcp__codegraph__codegraph_search",
+      "mcp__codegraph__codegraph_context",
+      "mcp__codegraph__codegraph_callers",
+      "mcp__codegraph__codegraph_callees",
+      "mcp__codegraph__codegraph_impact",
+      "mcp__codegraph__codegraph_node",
+      "mcp__codegraph__codegraph_status",
+      "mcp__serena",
+      "mcp__plugin_serena_serena"
     ],
     "deny": [
       "Read(.envrc)",
@@ -100,6 +109,15 @@
             "command": "serena-hooks cleanup --client=claude-code"
           }
         ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codegraph sync-if-dirty"
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -130,6 +148,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codegraph mark-dirty",
+            "async": true
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
@@ -147,20 +177,13 @@
     "code-simplifier@claude-plugins-official": true,
     "minimax-skills@minimax-skills": true,
     "superpowers@claude-plugins-official": true,
-    "caveman@caveman": true,
+    "caveman@caveman": false,
     "context-mode@context-mode": true,
     "prompt-improver@severity1-marketplace": true,
     "serena@claude-plugins-official": true,
     "auto-memory@severity1-marketplace": true,
-    "ruflo-core@ruflo": true,
-    "ruflo-swarm@ruflo": true,
-    "ruflo-autopilot@ruflo": true,
-    "ruflo-federation@ruflo": true,
-    "ruflo-loop-workers@ruflo": true,
-    "ruflo-security-audit@ruflo": true,
-    "ruflo-rag-memory@ruflo": true,
-    "ruflo-testgen@ruflo": true,
-    "ruflo-docs@ruflo": true
+    "understand-anything@understand-anything": true,
+    "fullstack-dev-skills@fullstack-dev-skills": true
   },
   "extraKnownMarketplaces": {
     "ast-grep-marketplace": {
@@ -199,14 +222,20 @@
         "repo": "severity1/severity1-marketplace"
       }
     },
-    "ruflo": {
+    "understand-anything": {
       "source": {
         "source": "github",
-        "repo": "ruvnet/ruflo"
+        "repo": "Lum1104/Understand-Anything"
+      }
+    },
+    "fullstack-dev-skills": {
+      "source": {
+        "source": "github",
+        "repo": "jeffallan/claude-skills"
       }
     }
   },
   "alwaysThinkingEnabled": true,
-  "effortLevel": "xhigh",
+  "effortLevel": "high",
   "skipAutoPermissionPrompt": true
 }
