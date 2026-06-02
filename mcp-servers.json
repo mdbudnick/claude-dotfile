@@ -38,6 +38,10 @@
       "headers": {
         "Authorization": "Basic ${LANGFUSE_AUTH_BASIC}"
       }
+    },
+    "notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
     }
   }
 }
