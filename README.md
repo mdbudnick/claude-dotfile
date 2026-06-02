@@ -7,17 +7,52 @@ Personal Claude Code configuration managed via symlinks to `~/.claude/`.
 ```bash
 git clone <repo-url> ~/code/claude-dotfile
 cd ~/code/claude-dotfile
+# (optional) populate secrets — see "Bootstrap on a new machine" below
 ./install.sh
 ```
 
-The script creates symlinks from this repo to `~/.claude/`, backing up any existing files.
+The script creates symlinks from this repo to `~/.claude/`, installs the plugins
+listed in `settings.json`, and registers the MCP servers from `mcp-servers.json`.
+Existing files are backed up.
+
+## Bootstrap on a new machine
+
+1. `git clone <repo-url> ~/code/claude-dotfile`
+2. Create `~/code/claude-dotfile/.env.local` (gitignored) with any secrets that
+   MCP servers need. Currently:
+   ```
+   export SHORTCUT_API_TOKEN=sct_rw_proxima-ai_...
+   ```
+   `install.sh` sources this file before adding MCPs, and `envsubst`'s the
+   values into the JSON passed to `claude mcp add-json`. Any MCP whose
+   `${VAR}` placeholders aren't resolved is skipped with a warning.
+3. `./install.sh`
+
+That's it. Future Claude sessions on this machine inherit the env block when
+spawning the MCP — no `~/.zshrc` dependency.
+
+## MCP Servers
+
+Tracked in `mcp-servers.json`. `install.sh` registers each via
+`claude mcp add-json -s user`, which writes the resolved JSON into
+`~/.claude.json` under `mcpServers`.
+
+| Server | Type | Requires |
+|--------|------|----------|
+| `playwright` | stdio | — |
+| `serena` | stdio | `serena` CLI on PATH |
+| `codegraph` | stdio | `codegraph` CLI on PATH |
+| `sentry` | http | — |
+| `shortcut` | stdio | `SHORTCUT_API_TOKEN` in `.env.local` |
 
 ## Structure
 
 ```
 claude-dotfile/
-├── install.sh             # Symlink installer
+├── install.sh             # Symlink + plugin + MCP installer
 ├── settings.json          # Claude Code settings
+├── mcp-servers.json       # MCP server registry
+├── .env.local             # gitignored — secrets sourced by install.sh
 ├── CLAUDE.md              # Project guidelines template
 ├── .agent_docs/           # Reference documentation
 ├── commands/              # Slash commands

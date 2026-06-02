@@ -94,5 +94,45 @@ for plugin in $(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == t
   fi
 done
 
+# --- Source local secrets (gitignored) ---
+ENV_FILE="$SCRIPT_DIR/.env.local"
+if [ -f "$ENV_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$ENV_FILE"
+  set +a
+fi
+
+# --- Install MCP servers from mcp-servers.json ---
+MCP_FILE="$SCRIPT_DIR/mcp-servers.json"
+
+if [ ! -f "$MCP_FILE" ]; then
+  echo "No mcp-servers.json found — skipping MCP installation."
+else
+  echo ""
+  echo "Installing MCP servers from mcp-servers.json..."
+
+  if ! command -v envsubst &>/dev/null; then
+    echo "envsubst not found (install gettext) — skipping MCP installation."
+  else
+    existing_mcps=$(claude mcp list 2>/dev/null || true)
+    for name in $(jq -r '.mcpServers | keys[]' "$MCP_FILE"); do
+      if echo "$existing_mcps" | grep -qE "^${name}[[:space:]:]"; then
+        echo "MCP already installed: $name"
+        continue
+      fi
+      json=$(jq -c ".mcpServers[\"$name\"]" "$MCP_FILE" | envsubst)
+      # Detect unresolved ${VAR} placeholders left after envsubst
+      if echo "$json" | grep -q '\${'; then
+        missing=$(echo "$json" | grep -oE '\$\{[A-Z_][A-Z0-9_]*\}' | tr '\n' ' ')
+        echo "Skipping $name (missing env: $missing — add it to .env.local)"
+        continue
+      fi
+      echo "Adding MCP: $name"
+      claude mcp add-json -s user "$name" "$json" || echo "  Warning: failed to add $name"
+    done
+  fi
+fi
+
 echo ""
 echo "Done!"
