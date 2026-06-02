@@ -33,15 +33,10 @@
       }
     },
     "langfuse": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://cloud.langfuse.com/api/public/mcp"
-      ],
-      "env": {
-        "LANGFUSE_PUBLIC_KEY": "${LANGFUSE_PUBLIC_KEY}",
-        "LANGFUSE_SECRET_KEY": "${LANGFUSE_SECRET_KEY}",
-        "LANGFUSE_HOST": "${LANGFUSE_HOST}"
+      "type": "http",
+      "url": "${LANGFUSE_HOST}/api/public/mcp",
+      "headers": {
+        "Authorization": "Basic ${LANGFUSE_AUTH_BASIC}"
       }
     }
   }

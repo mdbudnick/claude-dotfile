@@ -103,6 +103,12 @@ if [ -f "$ENV_FILE" ]; then
   set +a
 fi
 
+# --- Derive composite secrets ---
+# Langfuse MCP uses HTTP transport with Basic auth = base64(public_key:secret_key)
+if [ -n "${LANGFUSE_PUBLIC_KEY:-}" ] && [ -n "${LANGFUSE_SECRET_KEY:-}" ]; then
+  export LANGFUSE_AUTH_BASIC=$(printf '%s:%s' "$LANGFUSE_PUBLIC_KEY" "$LANGFUSE_SECRET_KEY" | base64 | tr -d '\n')
+fi
+
 # --- Install MCP servers from mcp-servers.json ---
 MCP_FILE="$SCRIPT_DIR/mcp-servers.json"
 
