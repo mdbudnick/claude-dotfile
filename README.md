@@ -69,6 +69,7 @@ claude-dotfile/
 | `skills/` | `~/.claude/skills/` |
 | `.agent_docs/` | `~/.claude/.agent_docs/` |
 | `settings.json` | `~/.claude/settings.json` |
+| `CLAUDE.md` | `~/.claude/CLAUDE.md` |
 
 ## Installed Plugins
 

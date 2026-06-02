@@ -15,7 +15,7 @@ echo "Setting up Claude Code configuration..."
 mkdir -p "$CLAUDE_DIR"
 
 # Directories and files to symlink
-items=(commands hooks skills .agent_docs settings.json)
+items=(commands hooks skills .agent_docs settings.json CLAUDE.md)
 
 for item in "${items[@]}"; do
   source="$SCRIPT_DIR/$item"
