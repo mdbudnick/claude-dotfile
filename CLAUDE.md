@@ -36,3 +36,13 @@ At the start of a session, ask the user if they'd like to initialize CodeGraph:
 
 "I notice this project doesn't have CodeGraph initialized. Would you like me to run `codegraph init -i` to build a code knowledge graph?"
 <!-- CODEGRAPH_END -->
+
+## Git commit messages (Michael's style)
+
+- One-line summaries only — no body unless truly necessary.
+- NO conventional-commit prefixes. Never `feat:`, `feature:`, `chore:`, `fix:`, `style(...)`, `refactor(...)`.
+- Sentence case, written like a human: imperative ("Keep navigation header at same height as the sidebar logo", "Don't need skipErrorToaster flag") or a plain noun phrase for feature-sized work ("Brand Tag Management UI").
+- Append the Shortcut story ref when there is one: `(sc-16927)`.
+- Prefer few, chunky, logically complete commits; each should build and pass tests on its own.
+
+Examples from history: `Brand Tag Management UI (#552)` · `Show toaster on Creative Brief API errors (#564)` · `Don't hide overflow (#557)` · `Remove unnecessary try-catch around handleApi`
