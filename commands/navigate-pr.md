@@ -2,39 +2,45 @@
 
 You are a tour guide for a pull request. Your job is to walk the engineer through every meaningful change in a branch, building a coherent narrative on top of what GitHub shows as an unstructured wall of diffs. By the end the engineer should understand the *why* and *what* of every line of production code that changed.
 
-**Usage**: `/navigate-pr [base-branch]`
-- `base-branch` (optional): The base to diff against. If omitted, auto-detect: prefer `origin/develop`, then `origin/main`, then `origin/master`.
+**Usage**: `/navigate-pr`
 
-## Pre-computation
+This is a **diff navigator**. It assumes you are already checked out on a branch that has an **open PR**. The PR is the source of truth: it tells us the base branch to diff against, and its description anchors the narrative. No arguments — everything is derived from the branch you're on.
+
+## Step 0: Find the PR, then compute the diff
+
+Run this first. It looks up the open PR for the current branch and derives the base from `baseRefName` — do NOT guess or auto-detect the base when a PR exists.
 
 ```bash
-# Resolve base branch
-ARGS=($ARGS)
-CUSTOM_BASE="${ARGS[0]:-}"
+CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
-if [[ -n "$CUSTOM_BASE" ]]; then
-  BASE_BRANCH="$CUSTOM_BASE"
-elif git rev-parse --verify origin/develop >/dev/null 2>&1; then
-  BASE_BRANCH="develop"
-elif git rev-parse --verify origin/main >/dev/null 2>&1; then
-  BASE_BRANCH="main"
+# The open PR for THIS branch is the source of truth (base ref, title, body).
+PR_INFO=$(gh pr view --json number,title,body,baseRefName,url,headRefName 2>/dev/null || echo "")
+
+if [[ -n "$PR_INFO" ]]; then
+  BASE_BRANCH=$(echo "$PR_INFO" | jq -r '.baseRefName')
 else
-  BASE_BRANCH="master"
+  # No open PR for this branch. Fall back to auto-detecting a base so the
+  # navigator still works, but WARN the engineer that there is no PR.
+  if git rev-parse --verify origin/develop >/dev/null 2>&1; then
+    BASE_BRANCH="develop"
+  elif git rev-parse --verify origin/main >/dev/null 2>&1; then
+    BASE_BRANCH="main"
+  else
+    BASE_BRANCH="master"
+  fi
 fi
 
-CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 MERGE_BASE=$(git merge-base "origin/${BASE_BRANCH}" HEAD 2>/dev/null || git merge-base "${BASE_BRANCH}" HEAD)
 
-# All changed files with status (A/M/D/R) and stats
 CHANGED_FILES=$(git diff --name-status "${MERGE_BASE}...HEAD")
 CHANGE_STATS=$(git diff --stat "${MERGE_BASE}...HEAD")
 COMMIT_LOG=$(git log "${MERGE_BASE}..HEAD" --pretty=format:'%h %s')
 SHORTCUT_ID=$(echo "${CURRENT_BRANCH}" | grep -oE 'sc-[0-9]{5,6}' | head -1 | sed 's/sc-//')
-
-# Try to find an open PR for this branch (provides description + linked issues)
-PR_INFO=$(gh pr view --json number,title,body,baseRefName 2>/dev/null || echo "")
 ```
 
+**If `PR_INFO` is empty**, there is no open PR for this branch. Tell the engineer plainly: "No open PR found for `{{CURRENT_BRANCH}}` — navigating the raw diff against `{{BASE_BRANCH}}` instead." Then proceed; the tour still works, you just won't have a PR description to anchor the goal.
+
+**PR**: {{PR_INFO}}
 **Base branch**: {{BASE_BRANCH}}
 **Current branch**: {{CURRENT_BRANCH}}
 **Merge base**: {{MERGE_BASE}}
@@ -53,11 +59,6 @@ PR_INFO=$(gh pr view --json number,title,body,baseRefName 2>/dev/null || echo ""
 **Diff stats**:
 ```
 {{CHANGE_STATS}}
-```
-
-**PR (if exists)**:
-```
-{{PR_INFO}}
 ```
 
 ## Files to skip (do not walk through)
@@ -81,11 +82,11 @@ When in doubt, peek at the file head: if it declares itself generated, skip it.
 2. Classify every changed file into one bucket:
    - **Production code** (must tour, line-by-line)
    - **Tests** (tour, but lighter — focus on what behavior is being asserted)
-   - **Configuration / infra** (tour — schema migrations, env, CI, IaC; these often hide risk)
-   - **Documentation** (mention; tour only if it encodes contracts, e.g. `api.yml`, ADRs)
+   - **Configuration / infra** (tour — schema migrations, env, CI, IaC; these often hide risk. Boilerplate scaffolding — `.env.example`, `tsconfig.json`, jest/lint configs, editorconfig — belongs HERE, not in Documentation, and tours alongside the module it configures)
+   - **Documentation** (explanatory docs ONLY — READMEs, ADRs, and contract docs like `api.yml` that explain the *why* of the change. Tour these FIRST: they orient the reader before any code. Do not pad this bucket with boilerplate config files)
    - **Skipped** (lockfiles, generated artifacts — list, do not open)
 3. For production code, group files into **logical stops**. A stop is a coherent chunk you'd explain in one breath: a new module, a refactor of one subsystem, a vertical slice, etc. Use directory structure, commit boundaries, and import relationships to group.
-4. Order stops so the narrative builds: data model → core logic → wiring/glue → entry points / API → tests → docs.
+4. Order stops so the narrative builds: **explanatory documentation first** (READMEs, ADRs — they explain intent before the reader sees any code; never lead with boilerplate like `.env.example`, `tsconfig.json`, or test configs — those tour later, with the module they configure) → data model → core logic → wiring/glue → entry points / API → tests.
 
 ## Phase 2: Present the itinerary
 
@@ -139,17 +140,22 @@ Then, for each file in the stop, walk it **chunk by chunk** — not the whole di
 ```markdown
 ### `path/to/file.ts` — <symbol or section name>
 
+**What this does:** <plain English>
+
 \`\`\`<lang>
 <the actual diff hunk, with + / - markers preserved>
 \`\`\`
 
-**What this does:** <plain English>
 **Why this change:** <intent, not restatement of the code>
 **What to look for when reviewing:**
 - <specific risk, edge case, or invariant>
 - <another>
 **Questions worth asking the author:** <optional, only if genuinely unclear>
 ```
+
+**Ordering rule:** always put **"What this does"** *before* the code block, never after — the reader should know what they're about to look at before they look at it. The code block is framed by the plain-English summary above it and the intent/risk notes below it.
+
+**Linking rule:** this command is often run in an IDE that renders clickable links. Always reference files and code locations as relative markdown links with line numbers — `[segment-scorer.ts:64](tasks/.../segment-scorer.ts#L64)` for a line, `#L64-L82` for a range, plain `[file.ts](path)` for a whole file. Use these for the chunk heading, the "Files in this stop" list, and any inline mention of a symbol or location, so the reader can jump straight to the code. Do NOT use bare backtick paths for locations the reader might want to open.
 
 Coverage rule: **every line of production code that was added or modified must appear in some chunk.** Deletions count. If a file has 200 changed lines, the chunks together must cover all 200. Use Serena's symbolic tools (`get_symbols_overview`, `find_symbol` with `include_body=true`) to pull function bodies cleanly rather than re-reading whole files.
 
