@@ -157,6 +157,10 @@ After review, consider:
 
 Output each finding as a PR comment with file path and line number. Include ALL findings, even nits.
 
+Number every finding sequentially (1, 2, 3, …) across all severities, ordered most-severe first, so the user can reply with just the numbers ("fix 2 and 5"). Refer to findings by these numbers in any follow-up discussion or fixes.
+
+Render every file:line reference as a clickable markdown link using a path relative to the workspace root: `[file/path.ts:42](file/path.ts#L42)` (line ranges: `[file/path.ts:42-51](file/path.ts#L42-L51)`).
+
 **Comment types by severity**:
 - 🔴 **blocker**: Must fix before merge (bugs, security issues)
 - 🟡 **suggestion**: Should fix (anti-patterns, maintainability)
@@ -164,7 +168,7 @@ Output each finding as a PR comment with file path and line number. Include ALL 
 
 **Format each comment as**:
 ```
-📍 **file/path.ts:42** [blocker|suggestion|nit]
+### 3. 📍 [file/path.ts:42](file/path.ts#L42) [blocker|suggestion|nit]
 
 > ```ts
 > // quoted code snippet from the diff
@@ -181,7 +185,7 @@ Skip praise. Focus only on actionable feedback.
 
 ## After Review
 
-Once you've listed all comments, ask the user if they'd like you to fix the issues. If yes, enter plan mode to design the solutions and implement the fixes.
+Once you've listed all comments, ask the user which findings they'd like fixed, noting they can answer with just the numbers (e.g. "1, 4, 6"). If yes, enter plan mode to design the solutions and implement the fixes.
 
 ## Diff
 
