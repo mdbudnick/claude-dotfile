@@ -120,6 +120,64 @@ items.forEach((item) => {
 
 Use `map`/`filter`/`reduce` for transformations, not side effects.
 
+## Chain Readability
+
+Put a blank line between chain stages that do different work, and give any inline type predicate a name.
+
+```typescript
+// ❌ Bad: two chains and the return packed together, predicates buried mid-chain
+private toResponseMetadata(response: GeminiResponse): GeminiResponseMetadata {
+    const steps = response.steps ?? [];
+    const webSearchQueries = steps
+        .filter(
+            (step): step is Extract<(typeof steps)[number], { type: 'google_search_call' }> =>
+                step.type === 'google_search_call'
+        )
+        .flatMap(step => step.arguments.queries ?? []);
+    const urlMetadata = steps
+        .filter(
+            (step): step is Extract<(typeof steps)[number], { type: 'url_context_result' }> =>
+                step.type === 'url_context_result'
+        )
+        .flatMap(step => step.result)
+        .filter((result): result is typeof result & { url: string } => typeof result.url === 'string')
+        .map(result => ({ retrievedUrl: result.url }));
+    return { ... };
+}
+
+// ✅ Good: one step per line, stages separated, predicates named
+private toResponseMetadata(response: GeminiResponse): GeminiResponseMetadata {
+    const steps = response.steps ?? [];
+
+    const webSearchQueries = steps
+        .filter(isGoogleSearchCallStep)
+        .flatMap(step => step.arguments.queries ?? []);
+
+    const urlMetadata = steps
+        .filter(isUrlContextResultStep)
+        .flatMap(step => step.result)
+        .filter(hasUrl)
+        .map(result => ({ retrievedUrl: result.url }));
+
+    return { ... };
+}
+
+const isGoogleSearchCallStep = (
+    step: GeminiStep
+): step is Extract<GeminiStep, { type: 'google_search_call' }> =>
+    step.type === 'google_search_call';
+
+const hasUrl = <T extends { url?: string }>(result: T): result is T & { url: string } =>
+    typeof result.url === 'string';
+```
+
+Rules:
+- Blank line between chain stages that do different work.
+- A chain long enough to wrap across lines gets a blank line separating it from what follows.
+- If a chain needs an inline `Extract<…>` type predicate to typecheck, that predicate wants a name.
+
+**Why:** The blank lines are what let a reader see the pipeline's stages at a glance. Inline type predicates are the worst offender — they push the actual filter condition to a second line and bury it in generics, so the chain reads as type noise rather than as a sequence of steps.
+
 ## Import Style
 ```typescript
 // ✅ Namespace imports
