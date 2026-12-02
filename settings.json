@@ -2,6 +2,10 @@
   "env": {
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "60000"
   },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
@@ -34,11 +38,26 @@
       "Bash(head *)",
       "Bash(tail *)",
       "Bash(grep *)",
+      "Bash(rg *)",
       "Bash(pwd *)",
       "Bash(wc *)",
       "Bash(file *)",
       "Bash(which *)",
       "Bash(pwd)",
+      "Bash(echo *)",
+      "Bash(echo)",
+      "Bash(sed *)",
+      "Bash(awk *)",
+      "Bash(cut *)",
+      "Bash(sort *)",
+      "Bash(uniq *)",
+      "Bash(find *)",
+      "Bash(diff *)",
+      "Bash(jq *)",
+      "Bash(readlink *)",
+      "Bash(dirname *)",
+      "Bash(basename *)",
+      "Bash(true)",
       "Bash(tee*)",
       "Bash(tsc *)",
       "Bash(tsc)",
@@ -54,15 +73,18 @@
       "WebFetch",
       "WebSearch",
       "Read(~/code/proxima-workflows/tasks/**)",
-      "mcp__codegraph__codegraph_search",
-      "mcp__codegraph__codegraph_context",
-      "mcp__codegraph__codegraph_callers",
-      "mcp__codegraph__codegraph_callees",
-      "mcp__codegraph__codegraph_impact",
-      "mcp__codegraph__codegraph_node",
-      "mcp__codegraph__codegraph_status",
+      "mcp__codegraph",
       "mcp__serena",
-      "mcp__plugin_serena_serena"
+      "mcp__plugin_serena_serena",
+      "mcp__plugin_context-mode_context-mode",
+      "mcp__playwright",
+      "mcp__notion",
+      "mcp__shortcut",
+      "mcp__sentry",
+      "mcp__langfuse",
+      "mcp__claude_ai_Google_Calendar",
+      "mcp__claude-flow",
+      "mcp__ruflo"
     ],
     "deny": [
       "Read(.envrc)",
@@ -75,10 +97,16 @@
       "Bash(curl * | *)",
       "Read(**/*credential*)",
       "Read(**/*.pem)",
-      "Read(**/*.key)"
+      "Read(**/*.key)",
+      "mcp__plugin_context-mode_context-mode__ctx_purge",
+      "mcp__claude-flow__system_reset",
+      "mcp__claude-flow__memory_delete",
+      "mcp__ruflo__system_reset",
+      "mcp__ruflo__memory_delete"
     ],
     "defaultMode": "auto"
   },
+  "model": "claude-fable-5[1m]",
   "hooks": {
     "PreToolUse": [
       {
@@ -178,12 +206,16 @@
     "minimax-skills@minimax-skills": true,
     "superpowers@claude-plugins-official": true,
     "caveman@caveman": false,
-    "context-mode@context-mode": true,
+    "context-mode@context-mode": false,
     "prompt-improver@severity1-marketplace": true,
     "serena@claude-plugins-official": true,
     "auto-memory@severity1-marketplace": true,
     "understand-anything@understand-anything": true,
-    "fullstack-dev-skills@fullstack-dev-skills": true
+    "fullstack-dev-skills@fullstack-dev-skills": true,
+    "langchain-skills@langchain-skills": true,
+    "proxima-standards@proxima": true,
+    "proxima-frontend@proxima": true,
+    "proxima-backend@proxima": true
   },
   "extraKnownMarketplaces": {
     "ast-grep-marketplace": {
@@ -233,9 +265,16 @@
         "source": "github",
         "repo": "jeffallan/claude-skills"
       }
+    },
+    "langchain-skills": {
+      "source": {
+        "source": "github",
+        "repo": "langchain-ai/langchain-skills"
+      }
     }
   },
-  "alwaysThinkingEnabled": true,
+  "alwaysThinkingEnabled": false,
   "effortLevel": "high",
+  "switchModelsOnFlag": false,
   "skipAutoPermissionPrompt": true
 }
