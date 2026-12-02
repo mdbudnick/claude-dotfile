@@ -115,6 +115,8 @@ Ready to start the tour? Reply with:
 - `reorder` — propose a different sequence
 ```
 
+**Size the stops here, not mid-tour.** Before publishing the itinerary, check each stop against the Phase 3 budget (max 6 chunks, ~400 lines of output). Any file over ~150 changed lines gets its own multiple stops, split along its internal seams. It is normal for a large PR to have 12-15 stops; that is much better than 8 stops the reader cannot finish. A stop covering one 400-line file is always wrong.
+
 Then STOP and wait for the engineer's response.
 
 ## Phase 3: The tour (one stop at a time)
@@ -157,9 +159,31 @@ Then, for each file in the stop, walk it **chunk by chunk** — not the whole di
 
 **Linking rule:** this command is often run in an IDE that renders clickable links. Always reference files and code locations as relative markdown links with line numbers — `[segment-scorer.ts:64](tasks/.../segment-scorer.ts#L64)` for a line, `#L64-L82` for a range, plain `[file.ts](path)` for a whole file. Use these for the chunk heading, the "Files in this stop" list, and any inline mention of a symbol or location, so the reader can jump straight to the code. Do NOT use bare backtick paths for locations the reader might want to open.
 
-Coverage rule: **every line of production code that was added or modified must appear in some chunk.** Deletions count. If a file has 200 changed lines, the chunks together must cover all 200. Use Serena's symbolic tools (`get_symbols_overview`, `find_symbol` with `include_body=true`) to pull function bodies cleanly rather than re-reading whole files.
+### Stop size budget (HARD LIMIT — do not exceed)
 
-For tests, you may summarize at the `describe`/`it` level rather than line-by-line, but call out any non-obvious assertions or mocks.
+A stop the reader cannot finish in one sitting has failed, no matter how accurate it is. Enforce these limits:
+
+- **At most 6 chunks per stop.** More than 6 coherent units means the stop is really two stops — split it.
+- **At most ~400 lines of output per stop**, code blocks included. If you are approaching that, stop and split.
+- **At most ~25 lines of code per chunk.** For a longer function, quote only the lines that carry the change or the risk and describe the rest in prose. Never paste a 40-line hunk verbatim.
+- **At most 2 bullets** under "What to look for when reviewing". Keep the two highest-value ones; drop the rest.
+
+Before presenting a stop, count your chunks. If you are over any limit, split the stop and tell the reader: "This is larger than one sitting — splitting into stops N and N+1." Renumber and continue. Splitting mid-tour is expected and always preferable to one oversized stop.
+
+**Splitting a big file.** A single file over ~150 changed lines is normally several stops, not one. Split it along its own seams — by class, by responsibility, by CTE, by route group — and give each part its own stop title naming the part (`Stop 4: The compiler's filter methods`, `Stop 5: The compiler's query assembly`). Do not try to cover a 400-line file in one stop.
+
+### Coverage rule
+
+**Every line of production code that was added or modified must be accounted for — but "accounted for" does not mean "quoted".** Each changed region is either:
+
+1. **Toured as a chunk** — it carries logic, risk, or a decision worth explaining, or
+2. **Named in a one-line group summary** — mechanical, repetitive, or self-evident. E.g. "The remaining four methods (`addBrandsInclude`, `addBrandsExclude`, `addStatesInclude`, `addStatesExclude`) each push one `IN`/`NOT IN` predicate onto both sides; the only thing worth noting is that `NOT IN` on a nullable column drops null rows."
+
+Prefer (2) aggressively. A tour that quotes everything teaches nothing, because the reader cannot tell which 20 lines actually matter. Reserve full chunks for the code where being wrong would cost something.
+
+Deletions count. Use Serena's symbolic tools (`get_symbols_overview`, `find_symbol` with `include_body=true`) to pull function bodies cleanly rather than re-reading whole files.
+
+For tests, summarize at the `describe`/`it` level — one or two lines per file — and call out only non-obvious assertions or mocks. Tests are almost never worth a full chunk.
 
 After presenting a stop, end with:
 
