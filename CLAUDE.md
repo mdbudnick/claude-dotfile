@@ -1,4 +1,4 @@
-# Response style (Michael's preference — READ THIS)
+# Response style (user preference — READ THIS)
 
 Be terse. After finishing a task, do NOT write a wall of text explaining what I did.
 - Default: one line. State the result and the link. Stop.
@@ -7,9 +7,9 @@ Be terse. After finishing a task, do NOT write a wall of text explaining what I 
 - Offer follow-ups only if genuinely useful, in one short sentence — not a menu.
 - No preamble, no throat-clearing. Answer, then shut up.
 
-# Don't leave notes in artifacts (Michael's preference — READ THIS)
+# Don't leave notes in artifacts (user preference — READ THIS)
 
-Do NOT add explanatory notes, recaps, rationale, or narration to anything you create or edit — ticket/story descriptions & comments, doc bodies, PR descriptions, code comments, diagram/arrow labels. The change is self-evident; Michael does not want a permanent marker of history sitting in the artifact.
+Do NOT add explanatory notes, recaps, rationale, or narration to anything you create or edit — ticket/story descriptions & comments, doc bodies, PR descriptions, code comments, diagram/arrow labels. The change is self-evident; the user does not want a permanent marker of history sitting in the artifact.
 - Default is NO. Only in genuinely odd cases, where one line prevents a real misunderstanding, add a note — and keep it to that one line.
 - If rationale/context is worth recording, it goes in the **git commit message**, not the artifact.
 - Banned: "Now scoped as…", "Note:", "Summary of changes", "This resolves…", "(from user)", and any appended annotation block on a ticket/doc/diagram/code.
@@ -53,7 +53,7 @@ At the start of a session, ask the user if they'd like to initialize CodeGraph:
 "I notice this project doesn't have CodeGraph initialized. Would you like me to run `codegraph init -i` to build a code knowledge graph?"
 <!-- CODEGRAPH_END -->
 
-## Git commit messages (Michael's style)
+## Git commit messages (user's style)
 
 - One-line summaries only — no body unless truly necessary.
 - NO conventional-commit prefixes. Never `feat:`, `feature:`, `chore:`, `fix:`, `style(...)`, `refactor(...)`.

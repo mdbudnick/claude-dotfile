@@ -53,7 +53,7 @@
       "Read",
       "WebFetch",
       "WebSearch",
-      "Read(//Users/michael/code/proxima-workflows/tasks/**)",
+      "Read(~/code/proxima-workflows/tasks/**)",
       "mcp__codegraph__codegraph_search",
       "mcp__codegraph__codegraph_context",
       "mcp__codegraph__codegraph_callers",
@@ -134,7 +134,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/michael/.claude/hooks/context-mode-cache-heal.mjs\""
+            "command": "\"$HOME/.claude/hooks/context-mode-cache-heal.mjs\""
           }
         ]
       }
@@ -144,7 +144,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Users/michael/.claude/hooks/inject-reminders.mjs\""
+            "command": "\"$HOME/.claude/hooks/inject-reminders.mjs\""
           }
         ]
       }
